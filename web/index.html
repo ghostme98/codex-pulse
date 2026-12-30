@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Codex Pulse · Token 用量看板</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/wave.js"></script>
+  <script defer src="/pulse.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap navbar">
+      <div class="brand"><img width="36" height="36" src="/logo.svg" alt="">Codex <span>Pulse</span></div>
+      <div class="actions">
+        <div class="status" id="status" role="status"><i></i><span id="sync">连接中</span><time id="updated"></time></div>
+        <button class="icon-button" id="refresh" aria-label="立即刷新" title="立即刷新" data-icon="refresh"></button>
+        <em class="divider"></em>
+        <button class="icon-button" id="theme" aria-label="切换浅色模式" title="切换浅色模式" data-icon="sun"></button>
+        <button class="export" id="export" disabled aria-label="导出 CSV" title="导出当前时间范围的明细" data-icon="download"><span>导出 CSV</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="overview">
+      <div class="date-section">
+        <h1 id="overviewTitle">用量概览</h1>
+        <button id="backRange" data-icon="back" hidden><span></span></button>
+        <div class="date-switch">
+          <button id="prevDay" data-icon="left" title="前一天" aria-label="前一天" disabled></button>
+          <label class="date" data-icon="calendar" title="选择日期，查看当天时间分布">
+            <span id="date">读取中…</span>
+            <span class="pick-hint">选日期</span><span data-icon="chevron"></span>
+            <input type="date" id="dateInput" aria-label="选择日期查看分时明细" min="0001-01-02" disabled>
+          </label>
+          <button id="nextDay" data-icon="right" title="后一天" aria-label="后一天" disabled></button>
+        </div>
+      </div>
+      <div class="group periods" id="periods" role="group" aria-label="统计周期">
+        <button data-days="1" aria-pressed="true">今天</button>
+        <button data-days="3" aria-pressed="false">近 3 天</button>
+        <button data-days="7" aria-pressed="false">近 7 天</button>
+        <button data-days="30" aria-pressed="false">近 30 天</button>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <section class="hero panel">
+      <canvas aria-hidden="true" id="wave"></canvas>
+      <div class="hero-info">
+        <div class="hero-label"><span data-icon="layers">总用量</span>
+          <button class="help" data-info data-icon="info" aria-label="查看统计说明" title="查看统计说明"></button>
+        </div>
+        <div class="headline">
+          <strong id="total" class="num">—</strong><span class="unit">Tokens</span>
+          <span class="million" title="1M = 1,000,000 Tokens"><span aria-hidden="true">≈</span><b id="totalM">—</b></span>
+        </div>
+        <div class="summary">
+          <div class="compare"><span id="growth"></span><span id="compareText"></span></div>
+          <em class="divider"></em>
+          <span data-icon="messages"><b id="sessions">—</b> 个会话</span>
+          <span data-icon="bolt"><b id="calls">—</b> 次调用</span>
+        </div>
+      </div>
+      <button id="costButton" aria-haspopup="dialog" aria-controls="costDialog" title="查看估算明细，调整人民币汇率" disabled>
+        <span class="cost-title" data-icon="wallet">API 费用估算<span data-icon="chevron"></span></span>
+        <span class="cost-numbers"><b id="costUSD">—</b><span id="converted">≈ <b id="costCNY">—</b></span></span>
+        <span id="costCoverage">按模型标准价估算</span>
+      </button>
+      <button class="motion" id="motion" aria-label="暂停动效" title="暂停动效" data-icon="pause"></button>
+    </section>
+    <section class="metrics" id="metrics" aria-label="Token 指标"></section>
+    <section id="dailyCompare" class="panel daily" aria-labelledby="dailyHeading" hidden>
+      <div class="panel-head">
+        <h2 id="dailyHeading" data-icon="comparison">每日用量对比<small>点击日期查看分时明细</small></h2>
+        <label class="toggle">全部日期<input id="allDays" type="checkbox" role="switch"><i></i></label>
+      </div>
+      <div class="daily-columns" aria-hidden="true">
+        <span>日期</span><span>相对最高日</span><span>用量</span><span class="daily-cost">预估费用</span><span>周期占比</span>
+      </div>
+      <div id="dailyRows" role="group" aria-label="按日期对比 Token 总用量"></div>
+      <p id="dailyEmpty" hidden>所选周期暂无用量记录</p>
+      <button class="more" id="dailyMore" aria-controls="dailyRows" aria-expanded="false" hidden></button>
+    </section>
+    <div class="charts">
+      <section class="panel trend">
+        <div class="panel-head">
+          <h2 data-icon="activity"><span id="trendTitle">用量趋势</span></h2>
+          <div class="chart-options">
+            <div class="group compact" id="intervals" role="group" aria-label="时间间隔" hidden>
+              <button data-minutes="60" aria-pressed="true">每小时</button>
+              <button data-minutes="15" aria-pressed="false">15 分钟</button>
+            </div>
+            <label class="metric-select">
+              <i></i>
+              <select id="metric" aria-label="趋势指标">
+                <option value="total">总用量</option>
+                <option value="input">输入</option>
+                <option value="output">输出</option>
+                <option value="cached">缓存读取</option>
+                <option value="reasoning">推理</option>
+                <option value="uncached">非缓存用量</option>
+              </select>
+              <span data-icon="chevron"></span>
+            </label>
+            <div class="group compact" id="modes" role="group" aria-label="图表类型">
+              <button data-mode="line" data-icon="line" aria-label="折线图" title="折线图" aria-pressed="true"></button>
+              <button data-mode="bar" data-icon="bar" aria-label="柱状图" title="柱状图" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+        <div class="day-insights" id="dayInsights" hidden>
+          <span id="dayStamp"></span><span id="dayPeak"></span>
+        </div>
+        <div class="plot" id="plot" tabindex="0" role="group" aria-label="用量趋势图，可使用左右方向键查看每个时段">
+          <svg id="graph" aria-hidden="true"></svg>
+          <div id="tooltip" role="status" hidden></div>
+          <div id="noChart" hidden>此时段暂无用量</div>
+        </div>
+      </section>
+      <section class="panel distribution">
+        <div class="panel-head">
+          <h2 data-icon="donut">用量构成<button class="help" data-info data-icon="info" aria-label="查看用量构成说明" title="查看用量构成说明"></button></h2>
+          <label class="toggle">含缓存<input id="includeCache" type="checkbox" role="switch"><i></i></label>
+        </div>
+        <div class="breakdown">
+          <div id="ring">
+            <svg viewBox="0 0 176 176" id="donut" aria-hidden="true"></svg>
+            <div class="ring-center"><strong id="ringNumber">—</strong><span id="ringLabel">非缓存 Token</span></div>
+          </div>
+          <div id="legend"></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel details">
+      <div class="panel-head">
+        <h2 data-icon="list"><span id="detailsTitle">用量明细</span></h2>
+        <div class="group compact" role="group" id="detailMode" aria-label="明细维度">
+          <button data-detail="time" aria-pressed="true">按时间</button>
+          <button data-detail="model" aria-pressed="false">按模型</button>
+        </div>
+      </div>
+      <div id="detailContext" hidden></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="mobileRows"></div>
+      <button class="more" id="more" hidden>展开全部</button>
+    </section>
+    <footer>
+      <span data-icon="shield">数据仅在本机处理<span class="sep">·</span><span id="coverage"></span></span>
+      <button data-info data-icon="info">统计说明</button>
+    </footer>
+  </main>
+  <dialog id="costDialog" aria-labelledby="costHeading">
+    <div class="panel-head">
+      <h2 id="costHeading" data-icon="wallet">API 费用估算</h2>
+      <button class="icon-button" id="closeCost" data-icon="close" aria-label="关闭费用估算"></button>
+    </div>
+    <p class="price-intro">按所选周期的 Token 用量折算标准 API 费用，仅供参考。实际订阅扣费和额度请以账户账单为准。</p>
+    <div class="price-totals">
+      <div><strong id="dialogUSD"></strong><span id="dialogCNY"></span></div>
+      <span id="pricePeriod"></span>
+    </div>
+    <div class="price-breakdown" id="priceBreakdown"></div>
+    <h3>按模型估算</h3>
+    <div id="modelCosts"></div>
+    <p id="excluded"></p>
+    <form id="fxForm">
+      <label for="exchangeRate">美元兑人民币</label>
+      <div class="fx-controls">
+        <input type="number" min="0.0001" max="1000" step="any" required id="exchangeRate" inputmode="decimal" aria-describedby="fxSource">
+        <button type="button" id="resetRate">恢复默认</button>
+        <button type="submit" id="applyRate">保存汇率</button>
+      </div>
+      <small id="fxSource">默认值 6.7002 取自 <a href="https://www.chinamoney.com.cn/chinese/ccprnoticecontent/index.html?searchDate=2026-12-29" target="_blank" rel="noopener noreferrer">2026 年 12 月 29 日汇率中间价</a>，不自动联网更新。</small>
+    </form>
+    <p class="rate-note">采用 <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI 标准 API 价格</a>，单价以美元 / 百万 Token 计。按单次输入量区分长短上下文，缓存写入按 30 分钟估算。推理已包含在输出中。未计入工具费、加速费、折扣或税费。</p>
+  </dialog>
+  <dialog id="info">
+    <div class="panel-head"><h2 data-icon="layers">统计说明</h2><button class="icon-button" id="close" data-icon="close" aria-label="关闭"></button></div>
+    <dl>
+      <dt>数据来源</dt>
+      <dd>只汇总本机 Codex 会话和归档日志中的用量记录，包含子会话和自动审核。缺失或已删除的记录无法补算，其他设备的用量不会同步。这里显示的是 Token 数量，不代表账单或套餐额度。</dd>
+      <dt>总量与构成</dt>
+      <dd>1M = 1,000,000 Tokens。总量 = 输入 + 输出。缓存读取已含在输入中，推理已含在输出中。构成图默认排除缓存，分别展示未缓存输入、普通输出和推理输出。缓存命中率按缓存读取量 ÷ 输入量计算。</dd>
+      <dt>每日用量对比</dt>
+      <dd>点击对比图中的日期、用量明细里的日期或顶部日历，可查看单日的每小时或每 15 分钟用量，并导出对应的明细。条形长度按所选周期中用量最高的一天缩放，占比按当天用量除以周期总量计算。今天只统计到最近一次更新。“全部日期”会补上没有记录的日期。</dd>
+      <dt>去重与时间</dt>
+      <dd>按每个会话的累计值计算增量，跳过重复上报和可识别的继承历史。每条正增量记作一次调用。以本机零点划分日期，近 30 天包含今天和此前 29 天。涨跌幅与上一段完整等长周期比较，无基数时显示有记录的天数。</dd>
+      <dt>更新与导出</dt>
+      <dd>页面每 15 秒更新一次。CSV 导出当前明细维度的全部行。关闭所有看板页面约 5 分钟后，本机服务会自动退出。</dd>
+    </dl>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

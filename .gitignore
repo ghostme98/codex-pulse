@@ -1,0 +1,34 @@
+# Keep local sessions, account files, exports and development settings private.
+.codex/
+sessions/
+archived_sessions/
+*.jsonl
+*.sqlite*
+*.csv
+*.log
+auth.json
+config.toml
+.env
+.env.*
+*.pem
+*.key
+.local/
+
+# Interpreters, tooling and build products
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+build/
+dist/
+*.spec
+*.exe
+*.zip
+SHA256SUMS.txt

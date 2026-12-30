@@ -1,0 +1,3 @@
+# Optional Windows packaging tools. Running the app requires only Python.
+PyInstaller==6.19.0
+Pillow==12.2.0
