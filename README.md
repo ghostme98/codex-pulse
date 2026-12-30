@@ -4,7 +4,7 @@
 
 Local dashboard for Codex token usage, hourly activity and estimated API costs. Runs offline with Python's standard library or a standalone Windows executable.
 
-[Windows 快速开始](#windows-快速开始) · [从源码运行](#从源码运行) · [使用说明](使用说明.md) · [MIT 许可证](LICENSE)
+[**下载 Windows x64 版**](https://github.com/ghostme98/codex-pulse/releases/latest/download/Codex-Pulse-windows-x64.zip) · [发行记录](https://github.com/ghostme98/codex-pulse/releases) · [从源码运行](#从源码运行) · [使用说明](使用说明.md) · [MIT 许可证](LICENSE)
 
 ![Codex Pulse 单日看板，显示每小时用量、峰值和用量构成](docs/day.png)
 
@@ -12,7 +12,7 @@ Local dashboard for Codex token usage, hourly activity and estimated API costs. 
 
 ## Windows 快速开始
 
-1. 从本仓库的 **Releases** 下载 `Codex-Pulse-windows-x64.zip`，解压后双击 `Codex Pulse.exe`。Windows x64 版已包含运行环境。
+1. 从 [最新发行版](https://github.com/ghostme98/codex-pulse/releases/latest) 下载 `Codex-Pulse-windows-x64.zip`，解压后双击 `Codex Pulse.exe`。Windows x64 版已包含运行环境。
 2. 默认浏览器会自动打开本机看板。在右上角选择今天、近 3 天、近 7 天或近 30 天。
 3. 点击每日对比条、明细表的日期或顶部日历，切换到当天的 **每小时** 或 **15 分钟** 视图。
 
