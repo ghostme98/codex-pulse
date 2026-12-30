@@ -1,14 +1,14 @@
-# Codex Pulse
+# Codex Pulse · Codex 用量统计
 
-**本地 Codex 用量看板** · 查看 Token 趋势、找出用量高峰、估算 API 费用。无需 API Key，无需上传会话。
+今天跑了多少 Token？这周哪天用得最多？**Codex Pulse** 从本机 Codex 日志汇总用量，可以按天、小时或每 15 分钟查看消耗，比较模型、缓存命中率和预估 API 费用。Windows 解压即用，无需 API Key，无需上传会话。
 
-Local dashboard for Codex token usage, hourly activity and estimated API costs. Runs offline with Python's standard library or a standalone Windows executable.
+**想查套餐还剩多少额度、什么时候重置？** 打开 [Codex 官方用量页](https://chatgpt.com/codex/settings/usage)，或在 Codex CLI 会话中输入 `/status`。本地看板统计 Token，无法直接换算出套餐剩余百分比。[查看中文查询指南](使用说明.md)
 
-[**下载 Windows x64 版**](https://github.com/ghostme98/codex-pulse/releases/latest/download/Codex-Pulse-windows-x64.zip) · [发行记录](https://github.com/ghostme98/codex-pulse/releases) · [从源码运行](#从源码运行) · [使用说明](使用说明.md) · [MIT 许可证](LICENSE)
+[**下载 Windows x64 版**](https://github.com/ghostme98/codex-pulse/releases/latest/download/Codex-Pulse-windows-x64.zip) · [发行记录](https://github.com/ghostme98/codex-pulse/releases) · [从源码运行](#从源码运行) · [MIT 许可证](LICENSE)
 
 ![Codex Pulse 单日看板，显示每小时用量、峰值和用量构成](docs/day.png)
 
-*截图使用 `demo.py` 生成的模拟数据。*
+*模拟数据示例 · 当天共使用 8.20M Token，其中 10:00–11:00 用量最高，约 1.01M。点击「15 分钟」可以进一步查看这一个小时内的分布。*
 
 ## Windows 快速开始
 
